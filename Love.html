@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blow Out the Candles 🎂</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #ffe5f1 0, #ffd8b5 40%, #f7f0ff 100%);
+      padding: 16px;
+    }
+
+    .card {
+      background: #ffffffdd;
+      border-radius: 24px;
+      padding: 20px 18px 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      color: #555;
+    }
+
+    .subtitle span.name {
+      font-weight: 600;
+      color: #d6336c;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .controls label {
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .controls input[type="number"] {
+      width: 64px;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.85rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #ff6b6b;
+      color: #fff;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    button.secondary {
+      background: #845ef7;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      min-height: 18px;
+      color: #333;
+    }
+
+    .status .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #adb5bd;
+    }
+
+    .status.listening .dot {
+      background: #40c057;
+      box-shadow: 0 0 10px rgba(64, 192, 87, 0.8);
+    }
+
+    .status.warning {
+      color: #e8590c;
+    }
+
+    .cake-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .cake {
+      position: relative;
+      background: #ffe5b4;
+      border-radius: 14px 14px 8px 8px;
+      padding: 34px 8px 10px; /* more top padding so cake is clearly below candles */
+      min-width: 220px;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+    }
+
+    .cake::before {
+      /* icing top */
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      right: 10%;
+      height: 16px;
+      background: #fff7f0;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .candles {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      bottom: 100%;              /* sit above the cake */
+      transform: translateY(12px); /* slight overlap with top icing */
+    }
+
+    .candle {
+      position: relative;
+      width: 8px;
+      height: 30px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff6b6b,
+        #ff6b6b 4px,
+        #ffd43b 4px,
+        #ffd43b 8px
+      );
+      border-radius: 999px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .candle .wick {
+      width: 2px;
+      height: 6px;
+      background: #333;
+      border-radius: 999px;
+      margin-top: -4px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -14px;
+      width: 12px;
+      height: 20px;
+      background: radial-gradient(circle at 30% 20%, #fff 0, #ffe066 40%, #ff922b 70%, #ff6b6b 100%);
+      border-radius: 50% 50% 50% 50%;
+      transform-origin: bottom center;
+      animation: flicker 0.12s infinite alternate ease-in-out;
+      opacity: 1;
+      transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    }
+
+    .candle.out .flame {
+      opacity: 0;
+      transform: translateY(4px) scale(0.6);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      from {
+        transform: translateX(-0.8px) scaleY(1);
+      }
+      to {
+        transform: translateX(0.8px) scaleY(1.1);
+      }
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #777;
+    }
+
+    .footer-note span {
+      color: #d6336c;
+      font-weight: 600;
+    }
+
+    /* POPUP MESSAGE OVERLAY */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .message-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px 18px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      position: relative;
+    }
+
+    .message-box h2 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: #d6336c;
+    }
+
+    .message-box p {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      line-height: 1.4;
+      color: #333;
+    }
+
+    .message-box .close-btn {
+      margin-top: 10px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #ff6b6b;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .message-box small {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Blow Out the Candles 🎂</h1>
+    <p class="subtitle">
+      For <span class="name">Sneha, my maya, my Saanu</span> 💕
+    </p>
+
+    <div class="controls">
+      <label>
+        Candles:
+        <input type="number" id="candleCount" min="1" max="20" value="5" />
+      </label>
+      <button id="setCandlesBtn" class="secondary">Set Candles</button>
+      <button id="micBtn">Start Mic</button>
+      <button id="relightBtn" class="secondary">Relight</button>
+    </div>
+
+    <div id="status" class="status">
+      <span class="dot"></span>
+      Tap “Start Mic” and allow microphone.
+    </div>
+
+    <div class="cake-wrapper">
+      <div class="cake">
+        <div id="candlesContainer" class="candles"></div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      Blow gently near your phone’s mic to put out the candles.  
+      Made with ❤️ from <span>Saurav</span>.
+    </p>
+  </div>
+
+  <!-- Romantic popup message -->
+  <div id="messageOverlay" class="overlay">
+    <div class="message-box">
+      <h2>Happy Birthday, Mayalu ❤️</h2>
+      <p>My heartbeat, my best friend, my love, my everything. ❤️</p>
+      <p>You’ve shown me what real love feels like—warm, patient, comforting, and true.</p>
+      <p>No matter how many birthdays come and go, I will always be grateful that I get to celebrate you.</p>
+      <p>You are my forever. 😘</p>
+      <p><strong>Happy Birthday to the person who changed my life.</strong></p>
+      <small>– Saurav</small>
+      <button class="close-btn" id="closeMessageBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // DOM elements
+    const candleCountInput = document.getElementById("candleCount");
+    const setCandlesBtn = document.getElementById("setCandlesBtn");
+    const micBtn = document.getElementById("micBtn");
+    const relightBtn = document.getElementById("relightBtn");
+    const statusEl = document.getElementById("status");
+    const candlesContainer = document.getElementById("candlesContainer");
+    const messageOverlay = document.getElementById("messageOverlay");
+    const closeMessageBtn = document.getElementById("closeMessageBtn");
+
+    // Audio variables
+    let audioContext = null;
+    let analyser = null;
+    let micStream = null;
+    let dataArray = null;
+    let listening = false;
+
+    // Blow detection variables
+    const BLOW_THRESHOLD = 0.25; // adjust if needed
+    const BLOW_MIN_DURATION_MS = 250; // how long volume must be high
+    let highVolumeStart = null;
+    let candlesOut = false;
+
+    // ----- Candle rendering -----
+    function renderCandles(count) {
+      candlesContainer.innerHTML = "";
+      const n = Math.max(1, Math.min(20, count));
+
+      for (let i = 0; i < n; i++) {
+        const candle = document.createElement("div");
+        candle.className = "candle";
+
+        const wick = document.createElement("div");
+        wick.className = "wick";
+
+        const flame = document.createElement("div");
+        flame.className = "flame";
+
+        candle.appendChild(flame);
+        candle.appendChild(wick);
+        candlesContainer.appendChild(candle);
+      }
+
+      candlesOut = false;
+    }
+
+    function setCandlesLit(lit) {
+      const candles = candlesContainer.querySelectorAll(".candle");
+      candles.forEach((c) => {
+        if (lit) {
+          c.classList.remove("out");
+        } else {
+          c.classList.add("out");
+        }
+      });
+      candlesOut = !lit;
+    }
+
+    // initialize with default count
+    renderCandles(parseInt(candleCountInput.value, 10) || 5);
+
+    // ----- Audio handling -----
+    async function startMic() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus(
+            "Microphone not supported in this browser. Try Chrome or Safari.",
+            false,
+            true
+          );
+          return;
+        }
+
+        micBtn.disabled = true;
+        setStatus("Requesting microphone access…", false, false);
+
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioContext.createAnalyser();
+        const source = audioContext.createMediaStreamSource(micStream);
+
+        analyser.fftSize = 512;
+        const bufferLength = analyser.fftSize;
+        dataArray = new Uint8Array(bufferLength);
+
+        source.connect(analyser);
+
+        listening = true;
+        highVolumeStart = null;
+        setStatus("Listening… Blow towards the mic to blow out the candles!", true, false);
+
+        listenLoop();
+      } catch (err) {
+        console.error(err);
+        micBtn.disabled = false;
+        setStatus(
+          "Could not access microphone. Please allow mic and try again.",
+          false,
+          true
+        );
+      }
+    }
+
+    function stopMic() {
+      listening = false;
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+      }
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+    }
+
+    function listenLoop() {
+      if (!listening || !analyser || !dataArray) return;
+
+      analyser.getByteTimeDomainData(dataArray);
+
+      // Compute RMS (volume)
+      let sumSquares = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        const sample = (dataArray[i] - 128) / 128; // center to 0
+        sumSquares += sample * sample;
+      }
+      const rms = Math.sqrt(sumSquares / dataArray.length);
+
+      detectBlow(rms);
+
+      requestAnimationFrame(listenLoop);
+    }
+
+    function detectBlow(volume) {
+      if (volume > BLOW_THRESHOLD) {
+        if (highVolumeStart === null) {
+          highVolumeStart = Date.now();
+        } else {
+          const elapsed = Date.now() - highVolumeStart;
+          if (elapsed >= BLOW_MIN_DURATION_MS && !candlesOut) {
+            blowOutCandles();
+          }
+        }
+      } else {
+        highVolumeStart = null;
+      }
+    }
+
+    function blowOutCandles() {
+      setCandlesLit(false);
+      setStatus(
+        "🎉 You blew out the candles! Happy Birthday Sneha! ❤️",
+        false,
+        false
+      );
+      // Stop listening after success
+      stopMic();
+      micBtn.disabled = false;
+      // Show romantic popup message
+      showMessage();
+    }
+
+    function setStatus(text, listeningState, warning) {
+      statusEl.textContent = "";
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      statusEl.appendChild(dot);
+
+      const msg = document.createTextNode(" " + text);
+      statusEl.appendChild(msg);
+
+      statusEl.classList.toggle("listening", !!listeningState);
+      statusEl.classList.toggle("warning", !!warning);
+    }
+
+    function showMessage() {
+      messageOverlay.classList.add("active");
+    }
+
+    function hideMessage() {
+      messageOverlay.classList.remove("active");
+    }
+
+    // ----- Event listeners -----
+    setCandlesBtn.addEventListener("click", () => {
+      const count = parseInt(candleCountInput.value, 10) || 1;
+      renderCandles(count);
+      setStatus("Candles updated. Tap “Start Mic” and blow to put them out!", false, false);
+    });
+
+    micBtn.addEventListener("click", () => {
+      startMic();
+    });
+
+    relightBtn.addEventListener("click", () => {
+      setCandlesLit(true);
+      setStatus("Candles relit. Tap “Start Mic” again and blow them out!", false, false);
+    });
+
+    closeMessageBtn.addEventListener("click", hideMessage);
+    messageOverlay.addEventListener("click", (e) => {
+      if (e.target === messageOverlay) hideMessage();
+    });
+
+    // Clean up if user leaves page
+    window.addEventListener("beforeunload", () => {
+      stopMic();
+    });
+  </script>
+</body>
+</html>
